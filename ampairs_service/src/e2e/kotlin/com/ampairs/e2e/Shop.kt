@@ -83,7 +83,7 @@ class Shop(private val baseUrl: String) {
     private val phone = (9_000_000_000 + counter.incrementAndGet() % 999_999_999).toString()
     val phoneDevice: Device
     val customer = uid("CUS")
-    private val product = uid("PRD")
+    val product = uid("PRD")
 
     init {
         val owner = Device.signIn(baseUrl, phone, "phone-$phone")

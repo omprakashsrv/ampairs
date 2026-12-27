@@ -1,7 +1,7 @@
 # End-to-end scenarios
 
 `ampairs_service/src/e2e` holds what a shop owner must be able to rely on: order → invoice → payment →
-the other device sees it. Each scenario talks HTTP to the real application, running on a PostgreSQL
+the other device sees it, and customers and products edited on several devices. Each scenario talks HTTP to the real application, running on a PostgreSQL
 container built by the real migrations and thrown away afterwards.
 
 ```bash

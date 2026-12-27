@@ -284,7 +284,8 @@
       "metadata" : "string? = null",
       "name" : "string? = null",
       "priority_level" : "integer? = null",
-      "ref_id" : "string? = null"
+      "ref_id" : "string? = null",
+      "uid" : "string? = null"
     },
     "customer.CustomerResponse (out)" : {
       "address" : "string?",
@@ -338,7 +339,8 @@
       "display_order" : "integer? = null",
       "metadata" : "string? = null",
       "name" : "string? = null",
-      "type_code" : "string? = null"
+      "type_code" : "string? = null",
+      "uid" : "string? = null"
     },
     "customer.CustomerUpdateRequest (in)" : {
       "active" : "boolean? = true",
