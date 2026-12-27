@@ -38,7 +38,7 @@ class ArchitectureRulesTest {
 
     @Test
     fun `timestamps use Instant, never LocalDateTime`() = check(
-        noClasses().should().dependOnClassesThat().haveFullyQualifiedName("java.time.LocalDateTime")
+        classes().should(notUseLocalDateTime)
             .`as`("01-timestamps: no class uses LocalDateTime")
     )
 
@@ -143,6 +143,15 @@ class ArchitectureRulesTest {
             }
             if (isDownload || method.rawReturnType.isEquivalentTo(ApiResponse::class.java)) emptyList()
             else listOf("returns ${method.rawReturnType.simpleName} instead of ApiResponse")
+        }
+
+        /** One violation per class: per-instruction ones would change with every Kotlin compiler upgrade. */
+        val notUseLocalDateTime = object : ArchCondition<JavaClass>("not use LocalDateTime") {
+            override fun check(type: JavaClass, events: ConditionEvents) {
+                if (type.directDependenciesFromSelf.any { it.targetClass.name == "java.time.LocalDateTime" }) {
+                    events.add(SimpleConditionEvent.violated(type, "${type.name} uses LocalDateTime"))
+                }
+            }
         }
 
         val notUseAnotherModulesRepository = object : ArchCondition<JavaClass>("not use another module's repository") {
