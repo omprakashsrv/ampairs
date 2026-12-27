@@ -68,3 +68,14 @@ join. The order↔invoice link already exists in the schema
 (`EcomOrder.management_order_ref == Order.uid == Invoice.order_ref_id`) — no new columns or tables.
 New work is limited to `core` service interfaces + buyer-safe DTOs, derived-query repository finders,
 and new read endpoints under `/v1/ecom/account/**`.
+
+## 2026-12-27 — retired `cb_*` migrations restored (V1.0.128–V1.0.132)
+
+The `cb_employee`, `cb_store` and `cb_maintenance` demo modules were removed together with their
+migrations, but those migrations had already been deployed. With the files gone, the next new
+migration would have failed: reusing 128–132 is a checksum mismatch, and 133+ reports "applied
+migration not resolved locally". The ten files are back unchanged, now under
+`core/src/main/resources/db/migration/{postgresql,mysql}/`.
+
+The tables they create are unused. Dropping them needs a new migration (V1.0.133 or later), never
+removal of these files. `scripts/ci/check-applied-migrations.sh` now enforces this on every PR.

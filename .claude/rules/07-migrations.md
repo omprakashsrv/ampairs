@@ -7,6 +7,6 @@
   - A migration that exists only under `mysql/` will silently not run on Postgres (table missing at schema validation).
 - New modules must be added to `migrationModules` in `ampairs_service/build.gradle.kts` (used by the Gradle flyway tasks).
 - Naming: `V{semver}__description.sql` (e.g. `V1.0.42__add_product_barcode.sql`)
-- NEVER modify an applied migration — write a new version.
+- NEVER modify or delete an applied migration — write a new version. Removing a module? Move its migrations to `core` unchanged. PR CI enforces this (`scripts/ci/check-applied-migrations.sh`).
 - Check `./gradlew :ampairs_service:flywayInfo` before choosing the next version number.
 - Document no-op changes in `NO_MIGRATION_NEEDED.md`.
