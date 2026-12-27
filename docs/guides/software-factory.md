@@ -49,3 +49,43 @@ repositories. Their rules are in `.claude/skills/factory-build` and `.claude/ski
 |---|---|---|---|
 | Factory builder | `ampairs` | Issue labeled | none available; the builder checks the label itself |
 | Factory reviewer | `ampairs` and `ampairs-app` | Pull request labeled | Labels contains `agent:review` |
+
+## Running it on your own computer
+
+Two Claude Code sessions can replace the two cloud tasks. GitHub cannot start a local session, so each one
+looks for work every ten minutes, and only while the computer is awake and the session is open.
+
+Use **either** the cloud tasks **or** the local sessions. Pause the cloud tasks first; otherwise both can take
+the same issue.
+
+Needed: Claude Code signed in to your plan, `git`, `gh` signed in as `omprakashsrv` (then run
+`gh auth setup-git`, so that `git push` uses that login), JDK 21, the Android SDK
+(platform 37, `ANDROID_HOME` set) and Docker running. iOS is compiled by CI.
+
+1. Give each agent its own copy of both repositories. Never use the copy you work in.
+
+   ```bash
+   for role in builder reviewer; do for repo in ampairs ampairs-app; do git clone https://github.com/omprakashsrv/$repo.git ~/factory/$role/$repo; done; done
+   ```
+
+2. Builder, in one terminal:
+
+   ```bash
+   cd ~/factory/builder/ampairs && claude --add-dir ../ampairs-app --permission-mode auto
+   ```
+
+   Then type `/loop 10m /factory-build`.
+
+3. Reviewer, in a second terminal:
+
+   ```bash
+   cd ~/factory/reviewer/ampairs && claude --add-dir ../ampairs-app --permission-mode auto
+   ```
+
+   Then type `/loop 10m /factory-review`.
+
+A loop ends when you close its session, and after 30 days. Start it again the same way: the builder reads
+from GitHub where it was.
+
+Local agents can reach everything your user account can, including your `gh` login. Run them as a separate
+user without production credentials if you can, and set up the rulesets first.
