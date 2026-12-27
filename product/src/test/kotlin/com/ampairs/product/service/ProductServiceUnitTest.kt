@@ -50,7 +50,8 @@ class ProductServiceUnitTest {
             productRepository = productRepository,
             eventPublisher = eventPublisher,
             entityChangePublisher = entityChangePublisher,
-            entityImageService = entityImageService
+            entityImageService = entityImageService,
+            unitConversionService = org.mockito.kotlin.mock(),
         )
     }
 

@@ -95,6 +95,17 @@ class UnitConversionServiceImpl(
         unitConversionRepository.save(conversion)
     }
 
+    @Transactional
+    override fun sync(requests: List<UnitConversionRequest>) {
+        requests.forEach { request ->
+            val existing = request.uid?.let(unitConversionRepository::findByUid)
+                ?: unitConversionRepository.findActiveExactConversion(request.baseUnitId, request.derivedUnitId, request.entityId)
+            val stored = request.copy(uid = existing?.uid ?: request.uid)
+            if (stored.active) validateRequest(stored)
+            unitConversionRepository.save((existing ?: UnitConversion()).applyRequest(stored))
+        }
+    }
+
     private fun validateNoCircularConversionInternal(
         baseUnitId: String,
         derivedUnitId: String,

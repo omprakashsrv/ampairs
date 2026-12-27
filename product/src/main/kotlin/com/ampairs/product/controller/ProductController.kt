@@ -51,7 +51,7 @@ class ProductController(
     /** Bulk push of products (creates/updates + in-band soft-deletes via status = "DELETED"). */
     @PostMapping("/sync")
     fun updateProductsSync(@RequestBody products: List<ProductRequest>): ApiResponse<List<ProductResponse>> {
-        return ApiResponse.success(productService.updateProducts(products.asDatabaseModel()))
+        return ApiResponse.success(productService.syncProducts(products))
     }
 
     /**

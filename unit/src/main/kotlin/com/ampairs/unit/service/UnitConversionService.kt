@@ -11,5 +11,8 @@ interface UnitConversionService {
     fun create(request: UnitConversionRequest): UnitConversionResponse
     fun update(uid: String, request: UnitConversionRequest): UnitConversionResponse
     fun delete(uid: String)
+
+    /** Offline-sync upsert: matched by uid, else by the active conversion between the same units. */
+    fun sync(requests: List<UnitConversionRequest>)
     fun validateNoCircularConversion(baseUnitId: String, derivedUnitId: String, entityId: String? = null)
 }

@@ -56,6 +56,8 @@ class ProductServiceTest {
     @Mock private lateinit var entityChangePublisher: com.ampairs.core.sync.EntityChangePublisher
     @Mock private lateinit var entityImageService: com.ampairs.file.domain.service.EntityImageService
 
+    @Mock private lateinit var unitConversionService: com.ampairs.unit.service.UnitConversionService
+
     private lateinit var service: ProductService
 
     private fun product(block: Product.() -> Unit = {}): Product = Product().apply {
@@ -83,6 +85,7 @@ class ProductServiceTest {
             eventPublisher = eventPublisher,
             entityChangePublisher = entityChangePublisher,
             entityImageService = entityImageService,
+            unitConversionService = unitConversionService,
         )
         whenever(productRepository.save(any<Product>())).thenAnswer { it.arguments[0] }
         whenever(productGroupRepository.save(any<ProductGroup>())).thenAnswer { it.arguments[0] }
@@ -154,6 +157,27 @@ class ProductServiceTest {
 
         assertEquals(0, page.totalElements)
         verify(productPagingRepository).findAllBy(any())
+    }
+
+    // ---------- syncProducts ----------
+
+    @Test
+    fun `syncProducts keeps the fields the app left out and stores the conversions it sent`() {
+        val existing = product { sku = "SKU-1"; description = "Blue"; taxCodeId = "TAX-1"; basePrice = 9.0; costPrice = 7.0 }
+        whenever(productRepository.findAllByUidIn(listOf("PRD-1"))).thenReturn(listOf(existing))
+        whenever(productRepository.saveAll(any<List<Product>>())).thenAnswer { it.arguments[0] }
+        val conversion = com.ampairs.unit.domain.dto.UnitConversionRequest(
+            entityId = "PRD-1", baseUnitId = "BOX", derivedUnitId = "PCS", multiplier = java.math.BigDecimal(12),
+        )
+
+        service.syncProducts(listOf(com.ampairs.product.domain.dto.product.ProductRequest(
+            id = "PRD-1", name = "Renamed", description = "", unitConversions = listOf(conversion),
+        )))
+
+        assertEquals("Renamed", existing.name)
+        assertEquals("", existing.description)
+        assertEquals(listOf("SKU-1", "TAX-1", 9.0, 7.0), listOf(existing.sku, existing.taxCodeId, existing.basePrice, existing.costPrice))
+        verify(unitConversionService).sync(listOf(conversion))
     }
 
     // ---------- updateProducts ----------
