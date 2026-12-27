@@ -16,6 +16,7 @@ class MasterDataScenarios : RealApplication() {
         val customer = shop.secondDevice().pull(CUSTOMERS).single()
         assertEquals("Ravi & Sons", customer["name"].asString())
         assertAmount(1050.0, customer["outstanding_amount"])
+        assertEquals("India", customer["country"].asString(), "the app leaves the usual country out of its request")
     }
 
     @Test
