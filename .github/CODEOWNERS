@@ -9,3 +9,5 @@
 /**/db/migration/            @omprakashsrv
 /.github/                    @omprakashsrv
 /.claude/                    @omprakashsrv
+# Tolerated architecture violations: these lists should only shrink.
+/ampairs_service/src/test/resources/archunit/ @omprakashsrv

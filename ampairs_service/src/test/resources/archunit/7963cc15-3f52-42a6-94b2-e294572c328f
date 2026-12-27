@@ -1,0 +1,10 @@
+com.ampairs.auth.controller.JwksController.getJwks() returns ResponseEntity instead of ApiResponse
+com.ampairs.auth.controller.JwksController.getJwksAlternative() returns ResponseEntity instead of ApiResponse
+com.ampairs.auth.controller.JwksController.getPublicKey(java.lang.String) returns ResponseEntity instead of ApiResponse
+com.ampairs.ecom.controller.CustomerAccountController.deleteAddress(java.lang.String, org.springframework.security.core.Authentication) returns void instead of ApiResponse
+com.ampairs.file.controller.EntityImageController.deleteImage(java.lang.String) returns void instead of ApiResponse
+com.ampairs.subscription.controller.WebhookController.handleAppStoreWebhook(java.lang.String) returns ResponseEntity instead of ApiResponse
+com.ampairs.subscription.controller.WebhookController.handleGooglePlayWebhook(java.lang.String) returns ResponseEntity instead of ApiResponse
+com.ampairs.subscription.controller.WebhookController.handleRazorpayWebhook(java.lang.String, java.lang.String) returns ResponseEntity instead of ApiResponse
+com.ampairs.subscription.controller.WebhookController.handleStripeWebhook(java.lang.String, java.lang.String) returns ResponseEntity instead of ApiResponse
+com.ampairs.subscription.controller.WebhookController.handleTestWebhook(java.lang.String, java.lang.String) returns ResponseEntity instead of ApiResponse

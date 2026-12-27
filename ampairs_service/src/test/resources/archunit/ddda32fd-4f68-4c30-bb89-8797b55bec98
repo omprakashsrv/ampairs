@@ -1,0 +1,8 @@
+com.ampairs.account.service.AccountDeletionService uses com.ampairs.auth.repository.TokenRepository
+com.ampairs.account.service.AccountDeletionService uses com.ampairs.user.repository.UserRepository
+com.ampairs.analytics.batch.AnalyticsNightlyBatch uses com.ampairs.workspace.repository.WorkspaceRepository
+com.ampairs.auth.service.AuthService uses com.ampairs.user.repository.UserRepository
+com.ampairs.customer.service.ThumbnailMaintenanceService uses com.ampairs.file.repository.EntityImageRepository
+com.ampairs.subscription.domain.service.SubscriptionService uses com.ampairs.workspace.repository.WorkspaceRepository
+com.ampairs.subscription.provider.RazorpayService uses com.ampairs.workspace.repository.WorkspaceRepository
+com.ampairs.subscription.provider.StripeService uses com.ampairs.workspace.repository.WorkspaceRepository

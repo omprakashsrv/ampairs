@@ -115,11 +115,17 @@ dependencies {
     testImplementation("org.testcontainers:junit-jupiter")
     testImplementation("org.testcontainers:mysql")
     testImplementation("com.h2database:h2")
+    testImplementation("com.tngtech.archunit:archunit:1.4.2")
     implementation(kotlin("stdlib"))
 }
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    // -PupdateArchRules lets ArchitectureRulesTest rewrite its lists of tolerated violations.
+    if (project.hasProperty("updateArchRules")) {
+        systemProperty("archunit.freeze.store.default.allowStoreCreation", "true")
+        systemProperty("archunit.freeze.store.default.allowStoreUpdate", "true")
+    }
 }
 
 val migrationModules = listOf(

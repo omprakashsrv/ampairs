@@ -61,6 +61,11 @@ design: `tax` (subscribe model), `file` (multipart).
 ```
 Specs in `specs/{###-feature}/`. Next number: `032` (check `ls specs/` — highest existing is `031`).
 
+### Enforced by tests
+Rules 1, 2, 4, 6, 9 and the module boundaries are checked by `ArchitectureRulesTest`. After changing
+backend code run `./gradlew :ampairs_service:test` (about 30 seconds). If it fails, fix the code, not
+the lists: `docs/guides/architecture-rules.md`.
+
 ## Build commands
 ```bash
 ./gradlew buildAll          # build all

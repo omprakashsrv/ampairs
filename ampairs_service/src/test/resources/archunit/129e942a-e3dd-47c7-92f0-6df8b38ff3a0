@@ -1,0 +1,1 @@
+Method <com.ampairs.event.service.DeviceStatusService.detectStaleAndAwaySessions()> calls method <com.ampairs.core.multitenancy.TenantContextHolder.setCurrentTenant(java.lang.String)> in (DeviceStatusService.kt:42)
