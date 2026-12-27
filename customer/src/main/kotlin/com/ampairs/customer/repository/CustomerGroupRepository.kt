@@ -22,6 +22,8 @@ interface CustomerGroupRepository : JpaRepository<CustomerGroup, String>, JpaSpe
      */
     fun existsByUid(uid: String): Boolean
 
+    fun findByUid(uid: String): CustomerGroup?
+
     /** Sync checkpoint: max updatedAt for the current workspace (null when empty). @TenantId-filtered. */
     @Query("SELECT MAX(g.updatedAt) FROM CustomerGroup g")
     fun findMaxUpdatedAt(): Instant?

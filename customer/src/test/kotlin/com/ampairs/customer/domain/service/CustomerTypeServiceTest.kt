@@ -160,4 +160,15 @@ class CustomerTypeServiceTest {
         }
         verify(repository, never()).save(any<CustomerType>())
     }
+
+    @Test
+    fun `bulk upsert finds a renamed type by its uid`() {
+        val existing = type { typeCode = "OLD" }
+        whenever(repository.findByUid(existing.uid)).thenReturn(existing)
+
+        service.bulkUpsertCustomerTypes(listOf(type { typeCode = "NEW" }))
+
+        assertEquals("NEW", existing.typeCode)
+        verify(repository).save(existing)
+    }
 }

@@ -5,6 +5,9 @@ import com.ampairs.customer.domain.model.CustomerType
 import jakarta.validation.constraints.*
 
 data class CustomerTypeUpdateRequest(
+    /** The client-made uid; kept, so that the row keeps its identity on the device that made it. */
+    val uid: String? = null,
+
     @field:NotBlank(message = "Type code is required")
     @field:SafeString(maxLength = 20, message = "Type code contains invalid characters")
     @field:Size(min = 2, max = 20, message = "Type code must be between 2 and 20 characters")
@@ -56,6 +59,7 @@ private fun buildCustomerType(
 }
 
 fun CustomerTypeUpdateRequest.toCustomerType(): CustomerType = buildCustomerType(
+    uid = uid?.takeIf { it.isNotBlank() },
     typeCode = typeCode?.uppercase() ?: "",
     name = name ?: "",
     description = description,

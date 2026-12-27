@@ -15,6 +15,7 @@ class CustomerDtoMappersTest {
     @Test
     fun `CustomerTypeUpdateRequest toCustomerType uppercases code and applies defaults`() {
         val req = CustomerTypeUpdateRequest(
+            uid = "CTY-1",
             typeCode = "retail",
             name = null,
             description = null,
@@ -38,8 +39,8 @@ class CustomerDtoMappersTest {
     @Test
     fun `CustomerTypeUpdateRequest list maps all entries`() {
         val list = listOf(
-            CustomerTypeUpdateRequest("a", "A", null, 1, true, 1.0, 1, null),
-            CustomerTypeUpdateRequest("b", "B", null, 2, false, 2.0, 2, null),
+            CustomerTypeUpdateRequest(null, "a", "A", null, 1, true, 1.0, 1, null),
+            CustomerTypeUpdateRequest(null, "b", "B", null, 2, false, 2.0, 2, null),
         )
         val entities = list.toCustomerTypes()
         assertEquals(2, entities.size)
@@ -69,6 +70,7 @@ class CustomerDtoMappersTest {
     @Test
     fun `CustomerGroupUpdateRequest toCustomerGroup uppercases code and applies defaults`() {
         val req = CustomerGroupUpdateRequest(
+            uid = "CGR-1",
             groupCode = "gold",
             name = null,
             description = null,
@@ -93,8 +95,8 @@ class CustomerDtoMappersTest {
     @Test
     fun `CustomerGroupUpdateRequest list maps all entries`() {
         val list = listOf(
-            CustomerGroupUpdateRequest("g1", "G1", null, 1, true, 1.0, 1, null),
-            CustomerGroupUpdateRequest("g2", "G2", null, 2, false, 2.0, 2, null),
+            CustomerGroupUpdateRequest(null, "g1", "G1", null, 1, true, 1.0, 1, null),
+            CustomerGroupUpdateRequest(null, "g2", "G2", null, 2, false, 2.0, 2, null),
         )
         assertEquals(2, list.toCustomerGroups().size)
     }
