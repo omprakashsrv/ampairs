@@ -68,3 +68,19 @@ join. The order↔invoice link already exists in the schema
 (`EcomOrder.management_order_ref == Order.uid == Invoice.order_ref_id`) — no new columns or tables.
 New work is limited to `core` service interfaces + buyer-safe DTOs, derived-query repository finders,
 and new read endpoints under `/v1/ecom/account/**`.
+
+## 2026-12-27 — `cb_*` migrations V1.0.128–V1.0.132 retired
+
+The `cb_employee`, `cb_store` and `cb_maintenance` demo modules were removed together with their
+migrations, but a database deployed before the removal (production, 2026-10-03) has already applied
+them. Consequences:
+
+- **Never reuse V1.0.128–132.** The next migration is V1.0.133 or later. PR CI enforces this
+  (`scripts/ci/check-applied-migrations.sh`).
+- **One-time repair.** On such a database, the first deploy that adds a new migration fails with
+  "applied migration not resolved locally". Run that deploy with **repair_migration_history** ticked
+  (or `./gradlew :ampairs_service:dbRepair` from that same commit). Repairing earlier has no effect:
+  Flyway only marks 128–132 as deleted once a newer migration exists. Databases created after the
+  removal need nothing.
+- The demo tables (`employee`, `store`, `zonal_office`, `ticket`, `ticket_bucket`, `pm_entry`,
+  `pm_schedule`, …) stay in that database until a new migration drops them.

@@ -61,6 +61,20 @@ jobs:
           path: build/reports/jacoco/aggregate/html/
           if-no-files-found: warn
 
+  migration-history:
+    name: Applied migrations unchanged
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      # The default checkout is the PR merged into its base; depth 2 also fetches that base (HEAD^1).
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Check no migration on the base branch was edited or removed
+        run: ./scripts/ci/check-applied-migrations.sh HEAD^1
+
   migrations:
     name: Flyway migrate + validate (PostgreSQL)
     runs-on: ubuntu-latest

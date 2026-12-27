@@ -229,12 +229,19 @@ SMTP_PASSWORD=your_app_password
 
 ## 🚀 Deployment Process
 
-### Automatic Deployment (Recommended)
+### GitHub Actions Deployment (Recommended)
 
-1. **Push to main branch**: The CI/CD pipeline triggers automatically
+Merging to `main` builds and tests the service but does **not** deploy it. To deploy:
+
+1. **Start it**: Actions → *Ampairs Service CI/CD Pipeline* → *Run workflow*, branch `main`
 2. **Build & Test**: Code is compiled and tests are executed
-3. **Deploy**: JAR is built and deployed to the server
+3. **Migrate & Deploy**: Database migrations run, then the JAR is deployed to the server
 4. **Health Check**: Application health is verified
+
+The server and database must be running first; otherwise the deploy fails at the SSH step.
+
+For the first deploy that adds a migration after V1.0.127 to the existing production database, tick
+**repair_migration_history** (see `NO_MIGRATION_NEEDED.md`).
 
 ### Manual Deployment
 
@@ -400,7 +407,7 @@ For deployment issues:
 ## 🔄 Update Process
 
 ### Application Updates
-The CI/CD pipeline automatically handles updates when code is pushed to the main branch. The process includes:
+Updates are deployed by running the CI/CD pipeline by hand (see [Deployment Process](#-deployment-process)). The process includes:
 
 1. **Backup**: Current JAR is backed up automatically
 2. **Deploy**: New JAR is deployed
