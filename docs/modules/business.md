@@ -8,7 +8,7 @@ Manages the business profile for a workspace — legal details, address, operati
 |--------|------|-------------|
 | POST | `/api/v1/business` | Create business profile (one-time setup) |
 | GET | `/api/v1/business` | Get complete business profile |
-| PUT | `/api/v1/business` | Update business profile |
+| PUT | `/api/v1/business` | Update business profile. Missing or null fields keep their value; list optional fields in `clear_fields` to empty them |
 | GET | `/api/v1/business/overview` | Dashboard summary |
 | GET | `/api/v1/business/exists` | Check if profile exists |
 | POST | `/api/v1/business/logo` | Upload logo (multipart) |
