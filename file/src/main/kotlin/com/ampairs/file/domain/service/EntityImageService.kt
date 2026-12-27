@@ -73,6 +73,7 @@ class EntityImageService(
             logger.info("Dedup hit: entity={}/{}, existing={}", entityType, entityUid, existing.uid)
             return existing.asEntityImageResponse(baseUrl)
         }
+        findDeleted(request.uid, entityType, entityUid)?.let { return it.asEntityImageResponse(baseUrl) }
 
         // 3. Process: auto-resize if oversized + always re-encode to strip EXIF
         val ext = resolveExtension(file.originalFilename ?: "image", file.contentType)
@@ -181,6 +182,7 @@ class EntityImageService(
             logger.info("Dedup hit (document): entity={}/{}, existing={}", entityType, entityUid, existing.uid)
             return existing.asEntityImageResponse(baseUrl)
         }
+        findDeleted(request.uid, entityType, entityUid)?.let { return it.asEntityImageResponse(baseUrl) }
 
         val ext = resolveExtension(file.originalFilename ?: "template.html", file.contentType)
 
@@ -244,6 +246,15 @@ class EntityImageService(
         entityChangePublisher.created(imageCode(entityType), entityUid)
         return saved.asEntityImageResponse(baseUrl)
     }
+
+    /**
+     * The deleted file of this record that a device is sending again because it never got the answer to
+     * its first upload. The deletion wins: the caller answers with that file and stores nothing.
+     */
+    private fun findDeleted(uid: String?, entityType: String, entityUid: String): EntityImage? =
+        uid?.let { entityImageRepository.findByUidAndEntity(it, entityType, entityUid) }
+            ?.takeIf { !it.active }
+            ?.also { logger.info("Upload of a deleted file ignored: entity={}/{}, uid={}", entityType, entityUid, it.uid) }
 
     @Transactional(readOnly = true)
     fun getImages(entityType: String, entityUid: String, baseUrl: String): EntityImageListResponse =
