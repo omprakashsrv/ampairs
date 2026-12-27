@@ -14,7 +14,7 @@ import java.time.Duration
 import java.time.Instant
 
 /**
- * Open-bills / outstanding (US1/US4, FR-016/017). For each finalized invoice of the party:
+ * Open-bills / outstanding (US1/US4, FR-016/017). For each non-draft invoice of the party:
  * `outstanding = total − Σ active allocations`; `dueDate = invoiceDate + customer.creditDays`;
  * aging bucket from days overdue.
  */
@@ -31,16 +31,9 @@ class OutstandingService(
         val creditDays = customerService.getCustomerByUid(partyUid)?.creditDays ?: 0
         val buckets = AgingBuckets.parse(settingService.getString("payment", "aging_buckets"))
 
-        // Discover the bills this party has been billed for via the SALES_INVOICE ledger entries'
-        // source uids; resolve each invoice for its total/date/number.
-        val billUids = invoiceService.getInvoices(null)
-            .filter { it.customerId == partyUid }
-            .map { it.uid }
-            .distinct()
-
         val result = mutableListOf<OpenBillResponse>()
-        for (billUid in billUids) {
-            val invoice = invoiceService.getInvoice(billUid) ?: continue
+        for (invoice in invoiceService.getBilledInvoices(partyUid)) {
+            val billUid = invoice.uid
             val total = BigDecimal.valueOf(invoice.totalCost)
             val allocated = allocationRepository.allocatedTotalForTarget(AllocationTarget.INVOICE, billUid)
             val outstanding = total.subtract(allocated).max(BigDecimal.ZERO)
@@ -61,14 +54,14 @@ class OutstandingService(
                 ),
             )
         }
-        return result.sortedBy { it.billDate }
+        return result
     }
 
     /**
      * Of [invoiceUids], the subset that still carries an outstanding balance
      * (`invoice.totalCost > Σ active allocations`). Targeted paid/unpaid classification for a specific
      * set of invoices (e.g. the page a buyer is viewing) — bounded by [invoiceUids], unlike [openBills]
-     * which scans every finalized invoice of the party.
+     * which scans every billed invoice of the party.
      */
     fun unpaidInvoiceUids(invoiceUids: Collection<String>): Set<String> {
         val unpaid = mutableSetOf<String>()

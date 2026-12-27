@@ -60,9 +60,8 @@ Base path `/payment/v1/**`. All return `ApiResponse<T>`; workspace-scoped via `X
 
 ## Lifecycle & integrity
 
-- **Invoice → ledger**: `invoice` publishes `InvoiceFinalizedEvent` (reaches INVOICED) /
-  `InvoiceCancelledEvent` (leaves INVOICED). `InvoiceLedgerListener` posts/reverses
-  `LDG_<invoice.uid>` (SALES_INVOICE, DR, `totalCost`). Drafts never post.
+- **Invoice → ledger**: the app posts `LDG_<invoice.uid>` (SALES_INVOICE, DR, `totalCost`) when it
+  bills an invoice and syncs it up. The backend stores it and never creates it itself. Drafts never post.
 - **Edit / cancel a voucher**: re-posts/updates its ledger entry; soft-delete reverses it and drops
   its allocations' effect (audit retained).
 - **Bounce**: posts a contra entry restoring the dues; original + reversal both remain visible.
@@ -71,7 +70,7 @@ Base path `/payment/v1/**`. All return `ApiResponse<T>`; workspace-scoped via `X
 ## Cross-module (public service interfaces only)
 
 `CustomerService` (credit days/limit; mirror `cachedClosingBalance → Customer.outstandingAmount`),
-`InvoiceService` (finalized invoices for open-bills), `SettingService`
+`InvoiceService` (every non-draft invoice, for open-bills), `SettingService`
 (`PaymentSettingDefinitions` keys, gated by installed module `payment-collection`),
 `SequenceCounterService` (gap-free voucher numbers: RCP/PAY/CRN/DBN/ADJ).
 
