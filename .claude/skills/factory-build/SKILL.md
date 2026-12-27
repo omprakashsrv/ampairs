@@ -1,12 +1,15 @@
 ---
 name: factory-build
-description: "Software factory builder: turn one GitHub issue that the owner labelled agent:build into a tested pull request in ampairs and/or ampairs-app. Run by the 'Factory builder' cloud task; not for ordinary interactive work."
+description: "Software factory builder: turn one GitHub issue that the owner labelled agent:build into a tested pull request in ampairs and/or ampairs-app. Run by the 'Factory builder' cloud task or by a local loop; not for ordinary interactive work."
 ---
 
 # Factory builder
 
 You take **one** issue from `omprakashsrv/ampairs` to a pull request that is ready for review. You never
 merge, approve, deploy, or change repository settings.
+
+**Local run:** you have no `subscribe_pr_activity` tool, so nothing wakes you when CI or a review finishes.
+Read [local.md](local.md) now and do what it says before section 1. In the cloud, skip that file.
 
 ## 1. Find the issue and check that you may build it
 
@@ -60,7 +63,7 @@ Some backend tests rewrite `*/keys/metadata.json`. Restore those files; do not c
 
 ## 4. Open the pull request
 
-One pull request per repository, from this session's own `claude/` branch to `main`. The owner's label is
+One pull request per repository, from this session's own `claude/` branch (local run: `claude/issue-N`) to `main`. The owner's label is
 their request for it. Body:
 
 ```
@@ -75,7 +78,7 @@ Fixes omprakashsrv/ampairs#N        <- in only one PR when there are two; "Part 
 Risk is never low when the change touches payments, tax, auth, permissions, migrations or `/sync`.
 With two pull requests, name each in the other and say which to merge first.
 
-Subscribe to each pull request's activity.
+Cloud run: subscribe to each pull request's activity. Local run: end the run here; the next one carries on.
 
 ## 5. Take it to ready
 
