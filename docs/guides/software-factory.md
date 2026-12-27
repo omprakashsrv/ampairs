@@ -84,6 +84,14 @@ Needed: Claude Code signed in to your plan, `git`, `gh` signed in as `omprakashs
 
    Then type `/loop 10m /factory-review`.
 
+The folders above are only an example. The two repositories can be anywhere, also apart from each other, as
+long as each agent has its own copies. Start the session in the agent's copy of `ampairs`, because the skills
+are there, and give the path of its copy of `ampairs-app`:
+
+```bash
+cd /path/to/builder-backend && claude --add-dir /another/path/builder-app --permission-mode auto
+```
+
 A loop ends when you close its session, and after 30 days. Start it again the same way: the builder reads
 from GitHub where it was.
 

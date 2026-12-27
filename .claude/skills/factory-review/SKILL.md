@@ -18,8 +18,9 @@ branch in the same repository, and has the label now. Remove the label first, so
 for a new review.
 
 **Local run** (a loop on the owner's computer, no event): before the checks above, make sure that
-`gh api user --jq .login` prints `omprakashsrv` and that this copy of `ampairs` and the `ampairs-app` next to
-it have no uncommitted changes; otherwise stop and say so. Run `git fetch origin` in both. Check the pull
+`gh api user --jq .login` prints `omprakashsrv`. `ampairs-app` can be in any folder: it is the added working
+directory whose `git remote get-url origin` ends in `ampairs-app` or `ampairs-app.git`; do not search the
+computer for one. Stop and say so when it is missing, or when either copy has uncommitted changes. Run `git fetch origin` in both. Check the pull
 request out with `git checkout --detach`, and when you are done undo your own edits and go back to
 `git checkout --detach origin/main`. Judge each pull request afresh, not from what you remember of earlier
 runs. Work only inside the two copies and temporary folders, never use other files, credentials or databases
