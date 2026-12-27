@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Fails if a Flyway migration that exists on the base branch was edited or removed.
+# Fails if a Flyway migration that exists on the base branch was edited or removed, or if a new one
+# reuses a retired version number.
 #
 # main is what gets deployed, so any migration on it may already be recorded in a real database's
 # flyway_schema_history. Editing one breaks its checksum; removing one makes the NEXT migration fail
@@ -8,6 +9,9 @@
 #
 # Usage: check-applied-migrations.sh <base-ref>
 set -euo pipefail
+
+# Applied in production by the since-removed cb_* demo modules (see NO_MIGRATION_NEEDED.md).
+retired='V1\.0\.(128|129|130|131|132)__'
 
 base="${1:?usage: check-applied-migrations.sh <base-ref>}"
 
@@ -22,6 +26,14 @@ base_list="$(list "$base")"
 head_list="$(list HEAD)"
 if [ -z "$base_list" ]; then
   echo "ERROR: no migrations found on $base; the check cannot run." >&2
+  exit 1
+fi
+
+reused="$(printf '%s\n' "$head_list" | cut -d' ' -f1 | grep -E "/$retired" || true)"
+if [ -n "$reused" ]; then
+  echo "ERROR: these migrations reuse a retired version number (V1.0.128-132):" >&2
+  printf '  %s\n' $reused >&2
+  echo "Use V1.0.133 or later." >&2
   exit 1
 fi
 

@@ -240,6 +240,9 @@ Merging to `main` builds and tests the service but does **not** deploy it. To de
 
 The server and database must be running first; otherwise the deploy fails at the SSH step.
 
+For the first deploy that adds a migration after V1.0.127 to the existing production database, tick
+**repair_migration_history** (see `NO_MIGRATION_NEEDED.md`).
+
 ### Manual Deployment
 
 If you need to deploy manually:
