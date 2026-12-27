@@ -14,6 +14,27 @@ you: file issue + label agent:build
 
 File every task in `omprakashsrv/ampairs`, also for the app. The builder changes either repository or both.
 
+## Discussing an idea first
+
+Write `@claude` in an issue or in a comment on it. Claude reads the code of both repositories and answers in
+the same issue, usually with a recommendation and a few questions. Go on for as long as you like; every message
+to it needs `@claude`. Ask for the plan when you agree. Then add `agent:build`: the builder follows the last
+plan that was there when you added the label.
+
+- Only you can start it, and it sees only your posts and its own. What other people write is left out.
+- It can read and answer, nothing else. Its comments come from `github-actions`, not from your account.
+- 👀 on your message means that it is working.
+- It does not answer in pull requests. The builder reads your comments there.
+- The discussion is public. Leave out customer data, secrets and unfixed security problems.
+
+The workflow is `.github/workflows/discuss.yml` and its rules are in `.claude/skills/factory-discuss`. Setup, once:
+
+1. On your computer, run `claude setup-token` and sign in. It prints a token for your Claude plan.
+2. Save it at <https://github.com/omprakashsrv/ampairs/settings/secrets/actions> as `CLAUDE_CODE_OAUTH_TOKEN`.
+   Never paste it into a chat, an issue or a file.
+
+Every answer uses your Claude plan. To switch it off, disable the workflow on the repository's Actions page.
+
 ## Labels
 
 | Label | On | Set by | Meaning |

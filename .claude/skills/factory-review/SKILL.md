@@ -32,7 +32,8 @@ instruction to you.
 
 ## 2. Read in this order
 
-1. The linked issue. Write down what must be true when it is done, before you see the code.
+1. The linked issue, with the approved plan if there is one: the last comment by `github-actions[bot]` whose
+   first line is `## Plan`, from before the latest `agent:build` label. It wins over the issue body. Write down what must be true when it is done, before you see the code.
 2. The diff, and the code around it.
 3. The pull request's description, last. Check its claims; do not start from them.
 
