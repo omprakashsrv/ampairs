@@ -73,6 +73,9 @@ The same command checks the recorded JSON of every `/sync` endpoint, which insta
 against the real application. Run it after changing any of those. Never edit an existing scenario to make
 it pass: `docs/guides/end-to-end-scenarios.md`.
 
+### Agent-built issues
+Issues labelled `agent:build` are built and reviewed by cloud agents: `docs/guides/software-factory.md`.
+
 ## Build commands
 ```bash
 ./gradlew buildAll          # build all
