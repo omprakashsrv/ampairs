@@ -138,6 +138,31 @@ class EntityImageServiceTest {
     }
 
     @Test
+    fun `upload with the uid of a deleted file answers with that file and does nothing else`() {
+        for ((type, name, contentType) in listOf(
+            Triple("CUSTOMER", "pic.jpg", "image/jpeg"),
+            Triple("PRINT_TEMPLATE", "tpl.html", "text/html"),
+        )) {
+            validImage()
+            whenever(imageResizingService.processForStorage(any(), any())).thenReturn(ProcessedImage(byteArrayOf(1), 64, 48))
+            whenever(entityImageRepository.findByUidAndEntity("EIM-1", type, "R-1"))
+                .thenReturn(image { entityType = type; entityUid = "R-1"; active = false })
+
+            val resp = service.upload(
+                type, "R-1", MockMultipartFile("file", name, contentType, byteArrayOf(9)),
+                EntityImageUploadRequest(type, "R-1", uid = "EIM-1", isPrimary = true), baseUrl,
+            )
+
+            assertEquals("EIM-1", resp.uid)
+            assertFalse(resp.active)
+        }
+        verify(entityImageRepository, never()).save(any<EntityImage>())
+        verify(entityImageRepository, never()).clearPrimaryStatus(any(), any())
+        verify(objectStorageService, never()).uploadFile(any<ByteArray>(), any(), any(), any(), any())
+        verify(entityChangePublisher, never()).created(any(), any())
+    }
+
+    @Test
     fun `upload rejects an invalid image`() {
         whenever(fileValidationService.validateFile(any(), any(), anyNull(), any()))
             .thenReturn(FileValidationService.FileValidationResult(false, listOf("bad")))
