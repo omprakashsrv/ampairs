@@ -15,7 +15,7 @@ A loop starts you every few minutes. No work: say so in one line and end the run
 
 ## 1. Before anything else
 
-1. `gh api user --jq .login` prints `omprakashsrv`. Otherwise stop and say so.
+1. `gh api repos/omprakashsrv/ampairs --jq .permissions.push` prints `true`. Otherwise stop and say so.
 2. You are in a copy of `ampairs` made for the tester. `ampairs-app` is the added working directory whose
    `git remote get-url origin` ends in `ampairs-app` or `ampairs-app.git`. Do not search the computer for one.
    Missing, or uncommitted changes in either copy: stop and say so.
@@ -35,7 +35,8 @@ Hard limits, on the owner's own computer:
 ## 2. Find the pull request
 
 Take the oldest open pull request labelled `agent:test` in `omprakashsrv/ampairs` or
-`omprakashsrv/ampairs-app`. Skip it unless `omprakashsrv` opened it, its branch is in the same repository,
+`omprakashsrv/ampairs-app`. Skip it unless `omprakashsrv` or the account you use
+(`gh api user --jq .login`) opened it, its branch is in the same repository,
 and the last review starting with `Factory review: no blocking findings` is for its current commit. When you
 skip one, say why in your output.
 

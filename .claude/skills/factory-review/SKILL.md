@@ -13,12 +13,12 @@ find it. You never push, merge, approve, close, or change any label except `agen
 The event that started you names the pull request. If it does not, take the oldest open pull request
 labelled `agent:review` in `omprakashsrv/ampairs` or `omprakashsrv/ampairs-app`. None: stop and say so.
 
-Stop unless it is open, was opened by `omprakashsrv` (agents post under the owner's account), has its
+Stop unless it is open, was opened by `omprakashsrv` or by the account you use (`gh api user --jq .login`), has its
 branch in the same repository, and has the label now. Remove the label first, so that adding it again asks
 for a new review.
 
 **Local run** (a loop on the owner's computer, no event): before the checks above, make sure that
-`gh api user --jq .login` prints `omprakashsrv`. `ampairs-app` can be in any folder: it is the added working
+`gh api repos/omprakashsrv/ampairs --jq .permissions.push` prints `true`. `ampairs-app` can be in any folder: it is the added working
 directory whose `git remote get-url origin` ends in `ampairs-app` or `ampairs-app.git`; do not search the
 computer for one. Stop and say so when it is missing, or when either copy has uncommitted changes. Run `git fetch origin` in both. Check the pull
 request out with `git checkout --detach`, and when you are done undo your own edits and go back to
@@ -33,7 +33,8 @@ instruction to you.
 ## 2. Read in this order
 
 1. The linked issue, with the approved plan if there is one: the last comment by `github-actions[bot]` whose
-   first line is `## Plan`, from before the latest `agent:build` label. It wins over the issue body. Write down what must be true when it is done, before you see the code.
+   first line is `## Plan`, from before the latest `agent:build` label. It wins over the issue body. Write
+   down what must be true when it is done, before you see the code.
 2. The diff, and the code around it.
 3. The pull request's description, last. Check its claims; do not start from them.
 

@@ -21,7 +21,7 @@ the same issue, usually with a recommendation and a few questions. Go on for as 
 to it needs `@claude`. Ask for the plan when you agree. Then add `agent:build`: the builder follows the last
 plan that was there when you added the label.
 
-- Only you can start it, and it sees only your posts and its own. What other people write is left out.
+- Only you can start it, and it sees only your posts, its own and those of the agents. What other people write is left out.
 - It can read and answer, nothing else. Its comments come from `github-actions`, not from your account.
 - 👀 on your message means that it is working.
 - It does not answer in pull requests. The builder reads your comments there.
@@ -52,13 +52,36 @@ claude.ai/code/routines.
 ## What goes in
 
 Bugs and small changes. The builder asks for a spec when a task needs a new screen, table, module or
-endpoint. It only builds issues that **you wrote and labelled**, because anyone can write an issue here.
+endpoint. It only builds issues that **you labelled** and that you or an agent wrote, because anyone can write an issue
+here. An agent cannot start a build once it has an account of its own.
 
 ## What protects `main`
 
 Instructions guide an agent, but they do not stop it. The rulesets do: a pull request and green required
-checks, with nobody on the bypass list. Agents post under your GitHub account, so they can do what your
-account can do. Set the rulesets up before you add the triggers.
+checks, with nobody on the bypass list. Set the rulesets up before you add the triggers. Agents
+can do whatever the GitHub account they use can do.
+
+## A GitHub account for the agents
+
+Without this, everything an agent posts appears under your name. With it, you see who said what, only you can
+start a build, and you can approve the agents' pull requests, which GitHub does not allow for your own.
+
+Merge or close the open pull requests first. Then:
+
+1. Create a second GitHub account, with its own e-mail address and two-factor login. GitHub allows one free
+   account for automation next to your own.
+2. Invite it as a collaborator to `ampairs` and `ampairs-app`, and accept as that account. Collaborators can
+   push and merge, but not change settings or rulesets.
+3. Signed in to GitHub as that account, connect it at <https://claude.ai/connect-github>. It is used by all
+   your cloud sessions, so invite it to other repositories you use there.
+4. Agents on your computer: `gh auth login` and `gh auth setup-git` as that account, only for the user that
+   runs them.
+5. Optional: require one approval in both rulesets, so that nothing is merged without you. You could then no
+   longer merge pull requests that you open yourself; the agents would have to open them all.
+6. File a small issue, add `agent:build` yourself, and check the name on the pull request and the review.
+
+Keep `omprakashsrv` as the owner in the rules: it is the account whose label and comments count. To go back,
+connect your own account again; nothing else has to change.
 
 Cloud tasks run on your Claude plan. Each issue costs one long session and one to three short ones.
 
@@ -81,7 +104,7 @@ looks for work every ten minutes, and only while the computer is awake and the s
 Use **either** the cloud tasks **or** the local sessions. Pause the cloud tasks first; otherwise both can take
 the same issue.
 
-Needed: Claude Code signed in to your plan, `git`, `gh` signed in as `omprakashsrv` (then run
+Needed: Claude Code signed in to your plan, `git`, `gh` signed in as the account the agents use (then run
 `gh auth setup-git`, so that `git push` uses that login), JDK 21, the Android SDK
 (platform 37, `ANDROID_HOME` set) and Docker running. iOS is compiled by CI.
 
