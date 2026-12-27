@@ -11,3 +11,6 @@
 /.claude/                    @omprakashsrv
 # Tolerated architecture violations: these lists should only shrink.
 /ampairs_service/src/test/resources/archunit/ @omprakashsrv
+# What must keep working, and the JSON installed apps depend on.
+/ampairs_service/src/e2e/ @omprakashsrv
+/ampairs_service/src/test/resources/contracts/ @omprakashsrv

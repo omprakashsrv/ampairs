@@ -31,7 +31,7 @@ subprojects {
 
     // Override Spring Boot 4.0's managed testcontainers version (2.0.5 sub-modules don't
     // all exist on Maven Central yet). Pin to the last stable 1.x release instead.
-    extra["testcontainers.version"] = "1.21.0"
+    extra["testcontainers.version"] = "1.21.4"
 
     // ── Code coverage (JaCoCo) ───────────────────────────────────────────────
     // Every JVM module gets coverage. The jacoco plugin only materialises its

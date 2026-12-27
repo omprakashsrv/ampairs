@@ -66,6 +66,13 @@ Rules 1, 2, 4, 6, 9 and the module boundaries are checked by `ArchitectureRulesT
 backend code run `./gradlew :ampairs_service:test` (about 30 seconds). If it fails, fix the code, not
 the lists: `docs/guides/architecture-rules.md`.
 
+The same command checks the recorded JSON of every `/sync` endpoint, which installed apps depend on:
+`docs/guides/sync-contract-test.md`.
+
+`./gradlew :ampairs_service:e2eTest` (about a minute, needs Docker) runs order → invoice → payment → sync
+against the real application. Run it after changing any of those. Never edit an existing scenario to make
+it pass: `docs/guides/end-to-end-scenarios.md`.
+
 ## Build commands
 ```bash
 ./gradlew buildAll          # build all
