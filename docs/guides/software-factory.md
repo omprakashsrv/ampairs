@@ -8,6 +8,7 @@ you: file issue + label agent:build
   -> builder: change, tests, pull request, green CI
   -> reviewer (separate session, sees only the issue and the code): one review
   -> builder: fixes, at most two rounds
+  -> tester (optional, on your computer): uses the real app, posts what happened
   -> you: read, merge
 ```
 
@@ -20,8 +21,9 @@ File every task in `omprakashsrv/ampairs`, also for the app. The builder changes
 | `agent:build` | issue | you | Start building |
 | `agent:working` | issue | builder | In progress |
 | `agent:question` | issue | builder | Needs your answer; then add `agent:build` again |
-| `agent:ready` | issue | builder | CI green, no blocking findings: your turn |
+| `agent:ready` | issue | builder or tester | CI green, no blocking findings, tested if the tester is set up: your turn |
 | `agent:review` | pull request | builder or you | Start a review. The reviewer removes it |
+| `agent:test` | pull request | builder or you | Try it in the real app. The tester removes it |
 
 To stop a run, stop its session at claude.ai/code. To pause the factory, pause both cloud tasks at
 claude.ai/code/routines.
@@ -91,6 +93,8 @@ are there, and give the path of its copy of `ampairs-app`:
 ```bash
 cd /path/to/builder-backend && claude --add-dir /another/path/builder-app --permission-mode auto
 ```
+
+A third agent can test pull requests in the real Android app: [device-testing.md](device-testing.md).
 
 A loop ends when you close its session, and after 30 days. Start it again the same way: the builder reads
 from GitHub where it was.

@@ -89,8 +89,18 @@ Cloud run: subscribe to each pull request's activity. Local run: end the run her
    Fix it, or answer on its thread with what you traced. When CI is green again, add `agent:review` once more.
 4. After **two** reviews with blocking findings, stop. Say on the pull request what is still disputed and
    leave it to the owner.
-5. Reviewer has no blocking findings and CI is green: swap the issue's `agent:working` for `agent:ready`.
+5. Reviewer has no blocking findings and CI is green: decide whether the tester has to try it.
+   - The repository has a label `agent:test` (the owner has set the tester up) and the change can alter what
+     someone sees in the app: add `agent:test` to the pull request, to the app's when there are two. The
+     tester posts a comment that starts with `Factory test:` and, unless something failed, sets the issue to
+     `agent:ready` itself.
+   - Otherwise swap the issue's `agent:working` for `agent:ready`.
+
    Stay subscribed and answer the owner's comments until the pull request is merged or closed.
+
+6. `Factory test:` reports failures: reproduce each one with an automated test where possible, fix it, and go
+   through steps 1, 2 and 5 again. If you think the tester is wrong, answer with what you traced and add
+   `agent:test` again. After **two** tests with failures, stop and leave it to the owner as in step 4.
 
 If you have to give up at any point, say why on the issue and set `agent:question`. Never leave an issue
 in `agent:working` with nobody working on it.
