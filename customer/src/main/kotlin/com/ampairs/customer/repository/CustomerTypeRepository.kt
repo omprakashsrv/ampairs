@@ -22,6 +22,8 @@ interface CustomerTypeRepository : JpaRepository<CustomerType, String>, JpaSpeci
      */
     fun existsByUid(uid: String): Boolean
 
+    fun findByUid(uid: String): CustomerType?
+
     /** Sync checkpoint: max updatedAt for the current workspace (null when empty). @TenantId-filtered. */
     @Query("SELECT MAX(t.updatedAt) FROM CustomerType t")
     fun findMaxUpdatedAt(): Instant?

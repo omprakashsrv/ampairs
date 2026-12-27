@@ -278,6 +278,10 @@ class InvoiceService(
         return invoices
     }
 
+    /** Every invoice billed to a customer, oldest first. The app bills invoices as NEW, so only drafts are left out. */
+    fun getBilledInvoices(customerUid: String): List<Invoice> =
+        invoiceRepository.findByCustomerIdAndStatusNotOrderByInvoiceDateAsc(customerUid, InvoiceStatus.DRAFT)
+
     fun getInvoice(uid: String): Invoice? {
         return invoiceRepository.findByUid(uid = uid)
     }

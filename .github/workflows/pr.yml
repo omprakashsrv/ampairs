@@ -21,7 +21,10 @@ jobs:
       contents: read
       pull-requests: write   # required to post the coverage comment on the PR
     steps:
+      # Depth 2 also fetches the PR's base (HEAD^1), which the changed-line coverage step diffs against.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
       - name: Set up JDK 21
         uses: actions/setup-java@v6
         with:
@@ -49,10 +52,17 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           title: 'Backend Code Coverage'
           update-comment: true
-          # Informational for now (foundation baseline). Raise min-coverage-changed-files
-          # later to enforce that new/changed code is tested.
+          # Informational only: the step below enforces coverage, per changed line rather than per file.
           min-coverage-overall: 0
           min-coverage-changed-files: 0
+      - name: Require 60% coverage of changed lines
+        # Looks only at lines this PR adds or edits, so untested legacy code never blocks a change.
+        # PRs with fewer than 10 changed code lines always pass.
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          pipx run --spec diff-cover==12.0.0 diff-cover build/reports/jacoco/aggregate/coverage.xml \
+            --compare-branch HEAD^1 --diff-range-notation .. --src-roots */src/main/kotlin \
+            --minimum-change 10 --fail-under 60
       - name: Upload HTML coverage report
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
@@ -74,6 +84,49 @@ jobs:
           fetch-depth: 2
       - name: Check no migration on the base branch was edited or removed
         run: ./scripts/ci/check-applied-migrations.sh HEAD^1
+
+  e2e:
+    name: End-to-end scenarios
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Set up Gradle (with cache)
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: false
+          # Repo has vestigial/empty per-module gradle-wrapper.jar files and uses a very new
+          # Gradle whose checksum the action does not yet know; the build uses the root wrapper.
+          validate-wrappers: false
+      - run: chmod +x gradlew
+      - name: Run the scenarios against the real application and a throwaway PostgreSQL
+        run: ./gradlew :ampairs_service:e2eTest --console=plain
+      - name: Upload test report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: ampairs_service/build/reports/tests/e2eTest/
+
+  e2e-unchanged:
+    name: End-to-end scenarios unchanged
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      # The default checkout is the PR merged into its base; depth 2 also fetches that base (HEAD^1).
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Check no scenario on the base branch was edited or removed
+        run: ./scripts/ci/check-e2e-scenarios.sh HEAD^1
 
   migrations:
     name: Flyway migrate + validate (PostgreSQL)

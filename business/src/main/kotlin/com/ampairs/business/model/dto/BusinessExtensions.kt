@@ -142,6 +142,26 @@ fun BusinessCreateRequest.toBusiness(ownerId: String, createdBy: String? = null)
 
 // ==================== Apply Partial Update ====================
 
+/** The optional profile fields a client may empty, by JSON name. */
+private val CLEARABLE_FIELDS: Map<String, (Business) -> Unit> = mapOf(
+    "description" to { it.description = null },
+    "owner_name" to { it.ownerName = null },
+    "address_line1" to { it.addressLine1 = null },
+    "address_line2" to { it.addressLine2 = null },
+    "city" to { it.city = null },
+    "state" to { it.state = null },
+    "postal_code" to { it.postalCode = null },
+    "country" to { it.country = null },
+    "latitude" to { it.latitude = null },
+    "longitude" to { it.longitude = null },
+    "phone" to { it.phone = null },
+    "email" to { it.email = null },
+    "website" to { it.website = null },
+    "custom_attributes" to { it.customAttributes = null },
+    "opening_hours" to { it.openingHours = null },
+    "closing_hours" to { it.closingHours = null },
+)
+
 /**
  * Apply BusinessUpdateRequest to existing Business entity.
  * Only updates fields that are non-null in the request (partial update).
@@ -151,6 +171,8 @@ fun BusinessCreateRequest.toBusiness(ownerId: String, createdBy: String? = null)
  * @return The updated Business entity
  */
 fun Business.applyUpdate(request: BusinessUpdateRequest, updatedBy: String? = null): Business {
+    request.clearFields?.forEach { CLEARABLE_FIELDS[it]?.invoke(this) }
+
     // Profile
     request.name?.let { this.name = it }
     request.businessType?.let { this.businessType = it }

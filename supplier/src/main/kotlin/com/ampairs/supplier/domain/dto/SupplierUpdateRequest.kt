@@ -80,7 +80,7 @@ data class SupplierUpdateRequest(
 
     @field:SafeString(maxLength = 100, message = "Country contains invalid characters")
     @field:Size(max = 100, message = "Country cannot exceed 100 characters")
-    var country: String? = null,
+    var country: String? = "India",
 
     var billingAddress: Address? = Address(),
     var shippingAddress: Address? = Address(),

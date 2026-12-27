@@ -61,12 +61,16 @@ class CustomerService(
                 customer.refId = customer.refId?.takeIf { it.isNotBlank() } ?: existingCustomer?.refId ?: ""
                 customer.createdAt = existingCustomer?.createdAt ?: Instant.now()
                 customer.updatedAt = existingCustomer?.updatedAt ?: Instant.now()
+                // Maintained from the ledger, not by the client: a push must not reset it.
+                customer.outstandingAmount = existingCustomer?.outstandingAmount ?: 0.0
             } else if (customer.refId?.isNotEmpty() == true) {
                 val existingCustomer = customerRepository.findByRefId(customer.refId)
                 customer.id = existingCustomer?.id ?: 0
                 customer.uid = existingCustomer?.uid ?: ""
                 customer.createdAt = existingCustomer?.createdAt ?: Instant.now()
                 customer.updatedAt = existingCustomer?.updatedAt ?: Instant.now()
+                // Maintained from the ledger, not by the client: a push must not reset it.
+                customer.outstandingAmount = existingCustomer?.outstandingAmount ?: 0.0
             }
             val saved = customerRepository.save(customer)
             // Broadcast so other devices of this workspace pull the bulk-synced change.
@@ -177,6 +181,7 @@ class CustomerService(
             if (existingCustomer != null) {
                 // Customer exists, update it
                 customer.id = existingCustomer.id
+                customer.outstandingAmount = existingCustomer.outstandingAmount
                 updateCustomer(customer)
             } else {
                 // Customer doesn't exist, create new one

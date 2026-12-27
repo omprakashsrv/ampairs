@@ -8,7 +8,7 @@ import jakarta.validation.constraints.*
  *
  * **Partial Updates**:
  * - All fields are optional (nullable)
- * - Only non-null fields will be updated
+ * - Only non-null fields will be updated; list a field in [clearFields] to empty it
  * - Validation applies only to fields that are provided
  *
  * **JSON Naming**:
@@ -107,5 +107,11 @@ data class BusinessUpdateRequest(
     val operatingDays: List<String>? = null,
 
     // Status
-    val active: Boolean? = null
+    val active: Boolean? = null,
+
+    /**
+     * JSON names of optional fields to empty, e.g. `["phone", "address_line2"]`. Required fields and
+     * unknown names are ignored, like any other unknown property.
+     */
+    val clearFields: List<String>? = null
 )

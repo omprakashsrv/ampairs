@@ -143,4 +143,15 @@ class CustomerGroupServiceTest {
         }
         verify(repository, never()).save(any<CustomerGroup>())
     }
+
+    @Test
+    fun `bulk upsert finds a renamed group by its uid`() {
+        val existing = group { groupCode = "OLD" }
+        whenever(repository.findByUid(existing.uid)).thenReturn(existing)
+
+        service.bulkUpsertCustomerGroups(listOf(group { groupCode = "NEW" }))
+
+        assertEquals("NEW", existing.groupCode)
+        verify(repository).save(existing)
+    }
 }

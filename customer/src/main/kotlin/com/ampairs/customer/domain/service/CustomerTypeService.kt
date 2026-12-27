@@ -54,12 +54,14 @@ class CustomerTypeService(
     }
 
     /**
-     * Bulk upsert customer types — creates new types or updates existing ones by typeCode.
+     * Bulk upsert customer types — creates new types or updates existing ones by uid, else by typeCode.
      */
     fun bulkUpsertCustomerTypes(types: List<CustomerType>): List<CustomerType> {
         return types.map { incoming ->
-            val existing = findByTypeCode(incoming.typeCode)
+            val existing = incoming.uid.takeIf { it.isNotBlank() }?.let(customerTypeRepository::findByUid)
+                ?: findByTypeCode(incoming.typeCode)
             if (existing != null) {
+                existing.typeCode = incoming.typeCode
                 existing.name = incoming.name
                 existing.description = incoming.description
                 existing.displayOrder = incoming.displayOrder

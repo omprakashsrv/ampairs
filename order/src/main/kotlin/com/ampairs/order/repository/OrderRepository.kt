@@ -26,7 +26,8 @@ interface OrderRepository : CrudRepository<Order, Long>, PagingAndSortingReposit
     @Query("SELECT o FROM customer_order o WHERE o.isWalkIn = :walkIn")
     fun findByIsWalkIn(walkIn: Boolean): List<Order>
 
-    @Query("SELECT MAX(CAST(co.orderNumber AS INTEGER)) FROM customer_order co")
+    /** Highest plain number. Numbers the app assigns, such as ORD-0001, are not numeric and are ignored. */
+    @Query("SELECT MAX(CAST(co.orderNumber AS INTEGER)) FROM customer_order co WHERE regexp_like(co.orderNumber, '^[0-9]{1,9}$') = true")
     fun findMaxOrderNumber(): Optional<String>
 
     @Query("SELECT o FROM customer_order o WHERE o.customerId = :customerId AND o.status IN :statuses")

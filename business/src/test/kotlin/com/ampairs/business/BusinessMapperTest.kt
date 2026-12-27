@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import kotlin.reflect.full.memberProperties
 
 class BusinessMapperTest {
 
@@ -101,6 +102,46 @@ class BusinessMapperTest {
         assertEquals("INR", biz.currency) // untouched
         assertFalse(biz.active)
         assertEquals("USR-2", biz.updatedBy)
+    }
+
+    @Test
+    fun `applyUpdate empties the listed optional fields only`() {
+        val biz = Business().apply {
+            name = "Acme"; phone = "+919999999999"; latitude = 18.5; addressLine2 = "Floor 2"; city = "Pune"
+            openingHours = "09:00"; customAttributes = mapOf("size" to "L")
+        }
+
+        biz.applyUpdate(
+            BusinessUpdateRequest(
+                clearFields = listOf("phone", "latitude", "address_line2", "opening_hours", "custom_attributes", "name", "unknown")
+            )
+        )
+
+        assertNull(biz.phone)
+        assertNull(biz.latitude)
+        assertNull(biz.addressLine2)
+        assertNull(biz.openingHours)
+        assertNull(biz.customAttributes)
+        assertEquals("Acme", biz.name) // required
+        assertEquals("Pune", biz.city) // not listed
+    }
+
+    /** The names are part of the API; this fails when an optional request field cannot be emptied. */
+    @Test
+    fun `every optional field can be emptied by its JSON name`() {
+        val request = BusinessUpdateRequest(
+            description = "x", ownerName = "x", addressLine1 = "x", addressLine2 = "x", city = "x", state = "x",
+            postalCode = "x", country = "x", latitude = 1.0, longitude = 1.0, phone = "x", email = "x", website = "x",
+            customAttributes = mapOf("a" to "b"), openingHours = "09:00", closingHours = "18:00",
+        )
+        val optional = Business::class.memberProperties
+            .filter { it.returnType.isMarkedNullable && it.name in BusinessUpdateRequest::class.memberProperties.map { p -> p.name } }
+        val biz = Business().applyUpdate(request)
+        optional.forEach { assertNotNull(it.get(biz), it.name) }
+
+        biz.applyUpdate(BusinessUpdateRequest(clearFields = optional.map { it.name.replace(Regex("[A-Z]")) { c -> "_" + c.value.lowercase() } }))
+
+        optional.forEach { assertNull(it.get(biz), it.name) }
     }
 
     @Test

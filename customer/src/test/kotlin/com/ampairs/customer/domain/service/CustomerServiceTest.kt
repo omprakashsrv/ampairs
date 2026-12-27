@@ -63,6 +63,18 @@ class CustomerServiceTest {
     }
 
     @Test
+    fun `a pushed customer keeps the balance the server maintains`() {
+        val existing = buildCustomer().apply { id = 5; uid = "CUS-1"; outstandingAmount = 650.0 }
+        whenever(customerRepository.findByUid("CUS-1")).thenReturn(existing)
+        whenever(customerRepository.save(any<Customer>())).thenAnswer { it.arguments.first() }
+
+        val pushed = buildCustomer().apply { uid = "CUS-1"; name = "Renamed" }
+        customerService.updateCustomers(listOf(pushed))
+
+        assertEquals(650.0, pushed.outstandingAmount)
+    }
+
+    @Test
     fun `createCustomer sets defaults and publishes created event`() {
         val customer = buildCustomer().apply { gstNumber = null }
         whenever(customerRepository.save(any<Customer>())).thenAnswer { invocation ->

@@ -54,12 +54,14 @@ class CustomerGroupService(
     }
 
     /**
-     * Bulk upsert customer groups — creates new groups or updates existing ones by groupCode.
+     * Bulk upsert customer groups — creates new groups or updates existing ones by uid, else by groupCode.
      */
     fun bulkUpsertCustomerGroups(groups: List<CustomerGroup>): List<CustomerGroup> {
         return groups.map { incoming ->
-            val existing = findByGroupCode(incoming.groupCode)
+            val existing = incoming.uid.takeIf { it.isNotBlank() }?.let(customerGroupRepository::findByUid)
+                ?: findByGroupCode(incoming.groupCode)
             if (existing != null) {
+                existing.groupCode = incoming.groupCode
                 existing.name = incoming.name
                 existing.description = incoming.description
                 existing.displayOrder = incoming.displayOrder

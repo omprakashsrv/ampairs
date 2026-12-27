@@ -1,0 +1,4 @@
+com.ampairs.core.utils.TimeUtils uses LocalDateTime
+com.ampairs.event.repository.WorkspaceEventStore uses LocalDateTime
+com.ampairs.subscription.domain.service.InvoiceGenerationService uses LocalDateTime
+com.ampairs.subscription.domain.service.InvoiceGenerationServiceV2 uses LocalDateTime

@@ -8,7 +8,9 @@ import com.ampairs.event.domain.events.ProductCatalogChange
 import com.ampairs.event.domain.events.ProductCatalogChangedEvent
 import com.ampairs.event.domain.events.ProductCreatedEvent
 import com.ampairs.event.domain.events.ProductUpdatedEvent
+import com.ampairs.product.domain.dto.product.ProductRequest
 import com.ampairs.product.domain.dto.product.ProductResponse
+import com.ampairs.product.domain.dto.product.asDatabaseModel
 import com.ampairs.product.domain.dto.product.asResponse
 import com.ampairs.product.domain.model.Product
 import com.ampairs.product.domain.model.group.ProductBrand
@@ -45,6 +47,7 @@ class ProductService(
     // Product photos are stored in the file module (entity_image, entityType=PRODUCT); resolve their
     // URLs when building a storefront catalog snapshot. product↔file are already coupled (ProductImage).
     private val entityImageService: com.ampairs.file.domain.service.EntityImageService,
+    private val unitConversionService: com.ampairs.unit.service.UnitConversionService,
 ) {
 
     /**
@@ -86,6 +89,30 @@ class ProductService(
             }
         }
         return page.map { it.asResponse() }
+    }
+
+    /**
+     * Offline-sync push. The app does not know every field: those it leaves out keep their value.
+     * Unit conversions that come along are created or updated; missing ones are left alone.
+     */
+    @Transactional
+    fun syncProducts(requests: List<ProductRequest>): List<ProductResponse> {
+        val existing = productRepository.findAllByUidIn(requests.map { it.id }.filter { it.isNotEmpty() }).associateBy { it.uid }
+        val products = requests.asDatabaseModel()
+        requests.zip(products).forEach { (request, product) ->
+            val stored = existing[request.id] ?: return@forEach
+            if (request.sku == null) product.sku = stored.sku
+            if (request.description == null) product.description = stored.description
+            if (request.taxCodeId == null) product.taxCodeId = stored.taxCodeId
+            if (request.basePrice == null) product.basePrice = stored.basePrice
+            if (request.costPrice == null) product.costPrice = stored.costPrice
+        }
+
+        val conversions = requests.flatMap { it.unitConversions.orEmpty() }
+        unitConversionService.sync(conversions)
+        // Conversions travel on the product, so other devices only see them if the product looks changed.
+        conversions.mapNotNull { existing[it.entityId] }.forEach { it.updatedAt = Instant.now() }
+        return updateProducts(products)
     }
 
     @Transactional

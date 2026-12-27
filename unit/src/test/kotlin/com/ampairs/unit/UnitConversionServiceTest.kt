@@ -110,4 +110,17 @@ class UnitConversionServiceTest {
             )
         }
     }
+
+    @Test
+    fun `sync updates the conversion between the same units instead of adding a second one`() {
+        val existing = UnitConversion().apply { uid = "CONV-1"; multiplier = BigDecimal("10") }
+        whenever(unitRepository.findByUid(any())).thenReturn(Unit())
+        whenever(unitConversionRepository.findActiveExactConversion("BOX", "PCS", "PROD-1")).thenReturn(existing)
+        whenever(unitConversionRepository.save(any<UnitConversion>())).thenAnswer { it.arguments[0] }
+
+        service().sync(listOf(UnitConversionRequest("CONV-2", "PROD-1", "BOX", "PCS", BigDecimal("12"))))
+
+        assertEquals("CONV-1", existing.uid)
+        assertEquals(BigDecimal("12"), existing.multiplier)
+    }
 }

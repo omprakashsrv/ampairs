@@ -1,0 +1,9 @@
+com.ampairs.ecom.controller.StorefrontPublicController.syncProducts(java.lang.String, com.ampairs.ecom.domain.model.Storefront, java.time.Instant, int, int) must not have mandatory query params
+com.ampairs.ecom.controller.StorefrontPublicController.syncProducts(java.lang.String, com.ampairs.ecom.domain.model.Storefront, java.time.Instant, int, int) must return ApiResponse<PageResponse<T>>
+com.ampairs.ecom.controller.StorefrontPublicController.syncProducts(java.lang.String, com.ampairs.ecom.domain.model.Storefront, java.time.Instant, int, int) must take exactly the query params [last_sync, page, size, sort_by, sort_dir]
+com.ampairs.product.controller.ProductController.getBrandsSync(java.lang.String, int, int) must take exactly the query params [last_sync, page, size, sort_by, sort_dir]
+com.ampairs.product.controller.ProductController.getCategoriesSync(java.lang.String, int, int) must take exactly the query params [last_sync, page, size, sort_by, sort_dir]
+com.ampairs.product.controller.ProductController.getGroupsSync(java.lang.String, int, int) must take exactly the query params [last_sync, page, size, sort_by, sort_dir]
+com.ampairs.product.controller.ProductController.getSubCategoriesSync(java.lang.String, int, int) must take exactly the query params [last_sync, page, size, sort_by, sort_dir]
+com.ampairs.subscription.controller.SubscriptionController.syncSubscription(com.ampairs.subscription.domain.dto.SyncSubscriptionRequest, java.lang.String) must return ApiResponse<List<T>>
+com.ampairs.subscription.controller.SubscriptionController.syncSubscription(com.ampairs.subscription.domain.dto.SyncSubscriptionRequest, java.lang.String) must take a List request body

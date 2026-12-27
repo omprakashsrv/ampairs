@@ -115,11 +115,39 @@ dependencies {
     testImplementation("org.testcontainers:junit-jupiter")
     testImplementation("org.testcontainers:mysql")
     testImplementation("com.h2database:h2")
+    testImplementation("com.tngtech.archunit:archunit:1.4.2")
     implementation(kotlin("stdlib"))
 }
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    // -PupdateArchRules lets ArchitectureRulesTest rewrite its lists of tolerated violations.
+    if (project.hasProperty("updateArchRules")) {
+        systemProperty("archunit.freeze.store.default.allowStoreCreation", "true")
+        systemProperty("archunit.freeze.store.default.allowStoreUpdate", "true")
+    }
+    // -PupdateSyncContract lets SyncContractTest rewrite the recorded /sync JSON contract.
+    if (project.hasProperty("updateSyncContract")) systemProperty("updateSyncContract", "true")
+}
+
+// End-to-end scenarios: the real application on a throwaway PostgreSQL. Not part of `check`, needs Docker.
+val e2e: SourceSet by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().output
+}
+configurations[e2e.implementationConfigurationName].extendsFrom(configurations.testImplementation.get())
+configurations[e2e.runtimeOnlyConfigurationName].extendsFrom(configurations.testRuntimeOnly.get())
+dependencies {
+    "e2eImplementation"("org.testcontainers:postgresql")
+}
+tasks.register<Test>("e2eTest") {
+    group = "verification"
+    description = "Runs the end-to-end scenarios in src/e2e against a throwaway PostgreSQL (needs Docker)."
+    testClassesDirs = e2e.output.classesDirs
+    classpath = e2e.runtimeClasspath
+    // The server writes signing keys, logs and uploads relative to its working directory.
+    workingDir = layout.buildDirectory.dir("e2e").get().asFile.also { it.mkdirs() }
+    outputs.upToDateWhen { false }
 }
 
 val migrationModules = listOf(

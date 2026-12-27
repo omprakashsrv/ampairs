@@ -1,0 +1,28 @@
+name: Task for an agent
+description: A bug or small change that an agent can turn into a pull request, in the backend, the app or both
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or missing?
+      description: For a bug, add the steps, what happens and what should happen. This repository is public, so leave out customer data and secrets.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: What someone could check to say that it works. One per line.
+      placeholder: |
+        - A payment larger than the invoice total is refused with a message
+        - Paying exactly the total still works
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: Must not change
+      description: Anything the agent should leave alone. Optional.
+  - type: markdown
+    attributes:
+      value: Add the label `agent:build` when you want an agent to start. Without it, nothing happens.

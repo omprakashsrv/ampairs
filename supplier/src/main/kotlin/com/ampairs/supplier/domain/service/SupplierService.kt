@@ -39,12 +39,16 @@ class SupplierService(
                 supplier.refId = supplier.refId?.takeIf { it.isNotBlank() } ?: existing?.refId ?: ""
                 supplier.createdAt = existing?.createdAt ?: Instant.now()
                 supplier.updatedAt = existing?.updatedAt ?: Instant.now()
+                // Maintained from the ledger, not by the client: a push must not reset it.
+                supplier.outstandingAmount = existing?.outstandingAmount ?: 0.0
             } else if (supplier.refId?.isNotEmpty() == true) {
                 val existing = supplierRepository.findByRefId(supplier.refId)
                 supplier.id = existing?.id ?: 0
                 supplier.uid = existing?.uid ?: ""
                 supplier.createdAt = existing?.createdAt ?: Instant.now()
                 supplier.updatedAt = existing?.updatedAt ?: Instant.now()
+                // Maintained from the ledger, not by the client: a push must not reset it.
+                supplier.outstandingAmount = existing?.outstandingAmount ?: 0.0
             }
             val saved = supplierRepository.save(supplier)
             entityChangePublisher.publish(
@@ -105,6 +109,7 @@ class SupplierService(
             val existing = supplierRepository.findByUid(supplier.uid)
             if (existing != null) {
                 supplier.id = existing.id
+                supplier.outstandingAmount = existing.outstandingAmount
                 updateSupplier(supplier)
             } else {
                 createSupplier(supplier)

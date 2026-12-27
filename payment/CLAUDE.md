@@ -33,13 +33,12 @@ attribute (NOT a ledger entry). `BalanceService` is the sole owner of the foot-t
 - `POST /vouchers/{uid}/bounce` · `POST /vouchers/{uid}/clear`
 
 ## Invoice integration
-The `invoice` module publishes `InvoiceFinalizedEvent` (INVOICED) / `InvoiceCancelledEvent`
-(leaves INVOICED). `InvoiceLedgerListener` posts/reverses `LDG_<invoice.uid>` (SALES_INVOICE, DR,
-totalCost). Drafts never post (FR-013/014).
+The app is the sole author of invoice receivables: it posts `LDG_<invoice.uid>` (SALES_INVOICE, DR,
+totalCost) when it bills an invoice and syncs it up. The backend stores it and must not post it too.
 
 ## Cross-module
 - `CustomerService` — read credit days/limit; mirror `cachedClosingBalance → Customer.outstandingAmount` (R12)
-- `InvoiceService` — read finalized invoices for open-bills
+- `InvoiceService` — read non-draft invoices for open-bills
 - `SettingService` — `aging_buckets` etc. (settings declared by `PaymentSettingDefinitions`, gated by
   installed module `payment-collection`)
 - `SequenceCounterService` — gap-free voucher numbers (series RCP/PAY/CRN/DBN/ADJ)
