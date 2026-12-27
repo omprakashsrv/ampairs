@@ -1,10 +1,10 @@
 name: Ampairs Service CI/CD Pipeline
 
+# Merging to main builds and tests only. Production deploys are started by hand:
+# Actions -> this workflow -> Run workflow (branch: main).
 on:
-  # Only run on push to main (i.e., when PR is merged)
   push:
     branches: [ main ]
-  # Manual deployment trigger
   workflow_dispatch:
     inputs:
       environment:
@@ -15,7 +15,7 @@ on:
           - production
 
 jobs:
-  # Build Job: Runs on merges to main (creates artifacts for deployment)
+  # Build Job: runs on merges to main and before every manual deployment
   build:
     name: Build for Deployment
     runs-on: ubuntu-latest
@@ -88,7 +88,11 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     environment: production
-    if: (github.ref == 'refs/heads/main' && github.event_name == 'push') || (github.event_name == 'workflow_dispatch' && inputs.environment == 'production')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.environment == 'production'
+    # One deploy at a time: parallel runs would race on migrations and the service restart.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
 
     steps:
     - name: Checkout code
@@ -453,7 +457,7 @@ jobs:
     name: Send Notification
     needs: [build, deploy-production]
     runs-on: ubuntu-latest
-    if: always() && github.event_name != 'pull_request'
+    if: always() && github.event_name == 'workflow_dispatch'
 
     steps:
     - name: Notify deployment status
