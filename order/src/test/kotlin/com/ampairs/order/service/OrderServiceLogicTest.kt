@@ -150,6 +150,22 @@ class OrderServiceLogicTest {
     }
 
     @Test
+    fun `createInvoice updates the saved order and items instead of inserting them again`() {
+        val existing = Order().apply { id = 7; uid = "ORD-1"; orderNumber = "9" }
+        whenever(orderRepository.findByUid("ORD-1")).thenReturn(Optional.of(existing))
+        whenever(orderItemRepository.findByUid("OIT-1")).thenReturn(Optional.of(orderItem { id = 8 }))
+        whenever(invoiceService.updateInvoice(any(), any())).thenReturn(InvoiceResponse(id = "INV-99"))
+
+        val order = Order().apply { uid = "ORD-1" }
+        val item = orderItem()
+        service.createInvoice(order, listOf(item))
+
+        assertEquals(7, order.id)
+        assertEquals(8, item.id)
+        assertEquals("ORD-1", item.orderId)
+    }
+
+    @Test
     fun `createInvoice notifies the storefront with PROCESSING when the order is ecom-linked`() {
         val existing = Order().apply {
             id = 7; uid = "ORD-1"; orderNumber = "9"; ownerId = "WS-1"

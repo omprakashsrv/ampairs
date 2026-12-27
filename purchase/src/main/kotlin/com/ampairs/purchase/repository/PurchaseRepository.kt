@@ -25,7 +25,8 @@ interface PurchaseRepository : CrudRepository<Purchase, Long>, PagingAndSortingR
     @EntityGraph("Purchase.withItems")
     fun findByStatus(status: PurchaseStatus): List<Purchase>
 
-    @Query("SELECT MAX(CAST(p.purchaseNumber AS INTEGER)) FROM purchase p")
+    /** Highest plain number. Numbers the app assigns, such as PUR-1, are not numeric and are ignored. */
+    @Query("SELECT MAX(CAST(p.purchaseNumber AS INTEGER)) FROM purchase p WHERE regexp_like(p.purchaseNumber, '^[0-9]{1,9}$') = true")
     fun findMaxPurchaseNumber(): Optional<String>
 
     /** Sync checkpoint: max updatedAt for the current workspace (null when empty). @TenantId-filtered. */

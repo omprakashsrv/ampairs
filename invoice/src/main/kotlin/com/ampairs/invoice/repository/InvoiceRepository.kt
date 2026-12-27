@@ -36,10 +36,13 @@ interface InvoiceRepository : CrudRepository<Invoice, Long> {
         statuses: Collection<InvoiceStatus>,
     ): List<Invoice>
 
+    fun findByCustomerIdAndStatusNotOrderByInvoiceDateAsc(customerId: String, status: InvoiceStatus): List<Invoice>
+
     /** Numbering collision check (spec 010 C5/FR-B09). @TenantId scopes this to the current workspace. */
     fun findBySeriesAndSequenceNumber(series: String, sequenceNumber: Long): Invoice?
 
-    @Query("SELECT MAX(CAST(co.invoiceNumber AS INTEGER)) FROM invoice co")
+    /** Highest plain number. Numbers the app assigns, such as INV-1, are not numeric and are ignored. */
+    @Query("SELECT MAX(CAST(co.invoiceNumber AS INTEGER)) FROM invoice co WHERE regexp_like(co.invoiceNumber, '^[0-9]{1,9}$') = true")
     fun findMaxInvoiceNumber(): Optional<String>
 
     /** Sync checkpoint: max updatedAt for the current workspace (null when empty). @TenantId-filtered. */

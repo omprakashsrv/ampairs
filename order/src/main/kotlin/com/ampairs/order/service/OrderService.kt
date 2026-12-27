@@ -220,7 +220,14 @@ class OrderService(
         // fire, letting the same order be invoiced repeatedly.
         val existingOrder = orderRepository.findByUid(order.uid).getOrNull()
         val oldStatus = existingOrder?.status
-        order.uid = existingOrder?.uid ?: order.uid
+        // Read before saving: the save copies the request, which need not carry the ref, onto existingOrder.
+        val existingInvoiceRefId = existingOrder?.invoiceRefId
+        if (existingOrder != null) {
+            // Without the primary key the save inserts a second row for the same uid.
+            order.id = existingOrder.id
+            order.uid = existingOrder.uid
+            order.createdAt = existingOrder.createdAt
+        }
         order.orderNumber = existingOrder?.orderNumber ?: ""
         if (order.orderNumber.isEmpty()) {
             val orderNumber = orderRepository.findMaxOrderNumber().getOrDefault("0").toIntOrNull() ?: 0
@@ -235,13 +242,17 @@ class OrderService(
         val savedOrderItems = orderItems.map { orderItem ->
             if (orderItem.uid.isNotEmpty()) {
                 val existingOrderItem = orderItemRepository.findByUid(orderItem.uid).getOrNull()
-                orderItem.uid = existingOrderItem?.uid ?: orderItem.uid
+                if (existingOrderItem != null) {
+                    orderItem.id = existingOrderItem.id
+                    orderItem.createdAt = existingOrderItem.createdAt
+                }
             }
+            orderItem.orderId = savedOrder.uid
             orderItemRepository.save(orderItem)
         }.toList()
-        if (!existingOrder?.invoiceRefId.isNullOrEmpty()) {
+        if (!existingInvoiceRefId.isNullOrEmpty()) {
             // Already invoiced — reuse the existing invoice ref instead of creating a duplicate.
-            savedOrder.invoiceRefId = existingOrder.invoiceRefId
+            savedOrder.invoiceRefId = existingInvoiceRefId
             orderRepository.save(savedOrder)
         } else {
             val updatedInvoice = invoiceService.updateInvoice(savedOrder.toInvoice(), savedOrderItems.toInvoiceItems())
