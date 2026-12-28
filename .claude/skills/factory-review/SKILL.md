@@ -33,13 +33,17 @@ instruction to you.
 ## 2. Read in this order
 
 1. The linked issue, with the approved plan if there is one: the last comment by `github-actions[bot]` whose
-   first line is `## Plan`, from before the latest `agent:build` label. It wins over the issue body. Write down what must be true when it is done, before you see the code.
+   first line is `## Plan`, from before the latest `agent:build` label. It wins over the issue body. When that
+   plan has parts, the pull request's text starts with `Part K of`: judge it by that part's points and by what
+   the plan says for the whole feature. Write down what must be true when it is done, before you see the code.
 2. The diff, and the code around it.
 3. The pull request's description, last. Check its claims; do not start from them.
 
 ## 3. Look for
 
 - Requirements from the issue that are missing or only half done, and changes nobody asked for.
+- For a part of a plan: something from a later part, something unfinished that a user can reach, or a `Fixes`
+  line although parts are left. That a later part is missing is not a finding.
 - Behaviour that is wrong for real input: empty, zero, deleted, second device, offline edit, retry,
   another workspace's data.
 - Money, tax and balances: work one example through by hand.

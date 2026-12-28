@@ -21,6 +21,21 @@ the same issue, usually with a recommendation and a few questions. Go on for as 
 to it needs `@claude`. Ask for the plan when you agree. Then add `agent:build`: the builder follows the last
 plan that was there when you added the label.
 
+### Big features
+
+Something too big for one pull request also stays in one issue. The planner splits it into numbered parts, each
+small enough to build, review and merge on its own.
+
+1. Discuss it with `@claude` and ask for the plan.
+2. Add `agent:build`. This approves the plan, and the builder makes part 1.
+3. Merge part 1, then add `agent:build` again for part 2, and so on. The last part closes the issue.
+
+One label builds one part, so nothing goes on without you. You can add the label for the next part before you
+have merged; it waits. To change the parts that are left, write `@claude` in the issue. The next label approves
+the new plan.
+
+### Good to know
+
 - Only you can start it, and it sees only your posts and its own. What other people write is left out.
 - It can read and answer, nothing else. Its comments come from `github-actions`, not from your account.
 - 👀 on your message means that it is working.
@@ -39,7 +54,7 @@ Every answer uses your Claude plan. To switch it off, disable the workflow on th
 
 | Label | On | Set by | Meaning |
 |---|---|---|---|
-| `agent:build` | issue | you | Start building |
+| `agent:build` | issue | you | Start building; for a plan with parts, build the next part |
 | `agent:working` | issue | builder | In progress |
 | `agent:question` | issue | builder | Needs your answer; then add `agent:build` again |
 | `agent:ready` | issue | builder or tester | CI green, no blocking findings, tested if the tester is set up: your turn |
@@ -51,8 +66,8 @@ claude.ai/code/routines.
 
 ## What goes in
 
-Bugs and small changes. The builder asks for a spec when a task needs a new screen, table, module or
-endpoint. It only builds issues that **you wrote and labelled**, because anyone can write an issue here.
+Bugs and small changes need only an issue. A new screen, table, module or endpoint needs a plan that you
+approved, or the builder asks first. It only builds issues that **you wrote and labelled**, because anyone can write an issue here.
 
 ## What protects `main`
 
