@@ -71,7 +71,8 @@ class EntityImageService(
         // 2. Deduplication — same content already uploaded for this entity?
         entityImageRepository.findByChecksum(checksum, entityType, entityUid)?.let { existing ->
             logger.info("Dedup hit: entity={}/{}, existing={}", entityType, entityUid, existing.uid)
-            return existing.asEntityImageResponse(baseUrl)
+            val image = if (request.isPrimary && !existing.isPrimary) makePrimary(existing) else existing
+            return image.asEntityImageResponse(baseUrl)
         }
         findDeleted(request.uid, entityType, entityUid)?.let { return it.asEntityImageResponse(baseUrl) }
 
@@ -338,13 +339,17 @@ class EntityImageService(
     }
 
     fun setPrimary(entityType: String, entityUid: String, imageUid: String, baseUrl: String): EntityImageResponse {
-        val image = requireActive(entityType, entityUid, imageUid)
-        entityImageRepository.clearPrimaryStatus(entityType, entityUid)
+        return makePrimary(requireActive(entityType, entityUid, imageUid)).asEntityImageResponse(baseUrl)
+    }
+
+    /** Makes [image] the only primary image of its entity and tells other devices. */
+    private fun makePrimary(image: EntityImage): EntityImage {
+        entityImageRepository.clearPrimaryStatus(image.entityType, image.entityUid)
         image.isPrimary = true
         image.displayOrder = 0
         val saved = entityImageRepository.save(image)
-        entityChangePublisher.updated(imageCode(entityType), entityUid)
-        return saved.asEntityImageResponse(baseUrl)
+        entityChangePublisher.updated(imageCode(image.entityType), image.entityUid)
+        return saved
     }
 
     fun delete(entityType: String, entityUid: String, imageUid: String): Boolean {
