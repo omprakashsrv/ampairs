@@ -24,12 +24,16 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
+import org.junit.jupiter.params.provider.ValueSource
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
 import org.mockito.junit.jupiter.MockitoSettings
 import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.never
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.mockito.quality.Strictness
@@ -135,6 +139,79 @@ class EntityImageServiceTest {
         assertEquals("EIM-1", resp.uid)
         verify(entityImageRepository, never()).save(any<EntityImage>())
         verify(imageResizingService, never()).processForStorage(any(), any())
+    }
+
+    /** Picking a photo again gives it a new uid; a retry repeats the uid of the first upload. */
+    private fun uploadAgain(entityType: String, isPrimary: Boolean, uid: String? = "EIM-2") = service.upload(
+        entityType, "E-1", MockMultipartFile("file", "pic.jpg", "image/jpeg", byteArrayOf(9)),
+        EntityImageUploadRequest(entityType, "E-1", uid = uid, isPrimary = isPrimary), baseUrl,
+    )
+
+    private fun existingWithSameContent(entityType: String, primary: Boolean): EntityImage {
+        validImage()
+        val existing = image {
+            this.entityType = entityType
+            entityUid = "E-1"
+            isPrimary = primary
+            displayOrder = 3
+            createdAt = Instant.EPOCH
+            updatedAt = Instant.EPOCH
+        }
+        whenever(entityImageRepository.findByChecksum("sum", entityType, "E-1")).thenReturn(existing)
+        return existing
+    }
+
+    private fun verifyNothingStored() {
+        verify(imageResizingService, never()).processForStorage(any(), any())
+        verify(objectStorageService, never()).uploadFile(any<ByteArray>(), any(), any(), any(), any())
+        verify(entityChangePublisher, never()).created(any(), any())
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["CUSTOMER", "PRODUCT", "BRAND"])
+    fun `uploading existing content as primary makes that image primary, once`(entityType: String) {
+        val existing = existingWithSameContent(entityType, primary = false)
+
+        val first = uploadAgain(entityType, isPrimary = true)
+        val second = uploadAgain(entityType, isPrimary = true)
+
+        assertEquals("EIM-1", first.uid)
+        assertTrue(first.isPrimary)
+        assertEquals(0, first.displayOrder)
+        assertEquals(first, second)
+        verify(entityImageRepository, times(1)).clearPrimaryStatus(entityType, "E-1")
+        verify(entityImageRepository, times(1)).save(existing)
+        verify(entityChangePublisher, times(1)).updated("${entityType.lowercase()}_image", "E-1")
+        verifyNothingStored()
+    }
+
+    @ParameterizedTest
+    @CsvSource("true,true", "true,false", "false,false")
+    fun `uploading existing content changes nothing when there is no new primary`(primary: Boolean, requested: Boolean) {
+        existingWithSameContent("CUSTOMER", primary)
+
+        val resp = uploadAgain("CUSTOMER", isPrimary = requested)
+
+        assertEquals(primary, resp.isPrimary)
+        assertEquals(3, resp.displayOrder)
+        verify(entityImageRepository, never()).clearPrimaryStatus(any(), any())
+        verify(entityImageRepository, never()).save(any<EntityImage>())
+        verify(entityChangePublisher, never()).updated(any(), any())
+        verifyNothingStored()
+    }
+
+    @Test
+    fun `a late retry of an upload does not take primary back from a newer image`() {
+        existingWithSameContent("CUSTOMER", primary = false)
+
+        val resp = uploadAgain("CUSTOMER", isPrimary = true, uid = "EIM-1")
+
+        assertEquals("EIM-1", resp.uid)
+        assertFalse(resp.isPrimary)
+        verify(entityImageRepository, never()).clearPrimaryStatus(any(), any())
+        verify(entityImageRepository, never()).save(any<EntityImage>())
+        verify(entityChangePublisher, never()).updated(any(), any())
+        verifyNothingStored()
     }
 
     @Test
