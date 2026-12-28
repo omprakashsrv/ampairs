@@ -71,7 +71,9 @@ class EntityImageService(
         // 2. Deduplication — same content already uploaded for this entity?
         entityImageRepository.findByChecksum(checksum, entityType, entityUid)?.let { existing ->
             logger.info("Dedup hit: entity={}/{}, existing={}", entityType, entityUid, existing.uid)
-            val image = if (request.isPrimary && !existing.isPrimary) makePrimary(existing) else existing
+            // The same uid means a retry of the first upload: another image may have become primary since.
+            val pickedAgain = request.uid != existing.uid
+            val image = if (request.isPrimary && pickedAgain && !existing.isPrimary) makePrimary(existing) else existing
             return image.asEntityImageResponse(baseUrl)
         }
         findDeleted(request.uid, entityType, entityUid)?.let { return it.asEntityImageResponse(baseUrl) }

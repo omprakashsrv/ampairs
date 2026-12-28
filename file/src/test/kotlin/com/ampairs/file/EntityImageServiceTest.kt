@@ -141,9 +141,10 @@ class EntityImageServiceTest {
         verify(imageResizingService, never()).processForStorage(any(), any())
     }
 
-    private fun uploadAgain(entityType: String, isPrimary: Boolean) = service.upload(
+    /** Picking a photo again gives it a new uid; a retry repeats the uid of the first upload. */
+    private fun uploadAgain(entityType: String, isPrimary: Boolean, uid: String? = "EIM-2") = service.upload(
         entityType, "E-1", MockMultipartFile("file", "pic.jpg", "image/jpeg", byteArrayOf(9)),
-        EntityImageUploadRequest(entityType, "E-1", isPrimary = isPrimary), baseUrl,
+        EntityImageUploadRequest(entityType, "E-1", uid = uid, isPrimary = isPrimary), baseUrl,
     )
 
     private fun existingWithSameContent(entityType: String, primary: Boolean): EntityImage {
@@ -193,6 +194,20 @@ class EntityImageServiceTest {
 
         assertEquals(primary, resp.isPrimary)
         assertEquals(3, resp.displayOrder)
+        verify(entityImageRepository, never()).clearPrimaryStatus(any(), any())
+        verify(entityImageRepository, never()).save(any<EntityImage>())
+        verify(entityChangePublisher, never()).updated(any(), any())
+        verifyNothingStored()
+    }
+
+    @Test
+    fun `a late retry of an upload does not take primary back from a newer image`() {
+        existingWithSameContent("CUSTOMER", primary = false)
+
+        val resp = uploadAgain("CUSTOMER", isPrimary = true, uid = "EIM-1")
+
+        assertEquals("EIM-1", resp.uid)
+        assertFalse(resp.isPrimary)
         verify(entityImageRepository, never()).clearPrimaryStatus(any(), any())
         verify(entityImageRepository, never()).save(any<EntityImage>())
         verify(entityChangePublisher, never()).updated(any(), any())
