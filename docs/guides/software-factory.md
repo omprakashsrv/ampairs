@@ -28,11 +28,12 @@ small enough to build, review and merge on its own.
 
 1. Discuss it with `@claude` and ask for the plan.
 2. Add `agent:build`. This approves the plan, and the builder makes part 1.
-3. Merge part 1, then add `agent:build` again for part 2, and so on. The last part closes the issue.
+3. Merge part 1, all its pull requests. Then add `agent:build` again for part 2, and so on. The last part
+   closes the issue.
 
-One label builds one part, so nothing goes on without you. You can add the label for the next part before you
-have merged; it waits. To change the parts that are left, write `@claude` in the issue. The next label approves
-the new plan.
+One label builds one part, so nothing goes on without you. Add the label only after the merge; the builder
+takes off a label that comes too early. To change the parts that are left, write `@claude` in the issue. Your
+next label approves the new plan.
 
 ### Good to know
 

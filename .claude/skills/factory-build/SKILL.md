@@ -23,9 +23,8 @@ Stop without changing anything unless all of these hold:
   (`gh api "repos/omprakashsrv/ampairs/issues/N/events?per_page=100"`).
 - `omprakashsrv` wrote the issue. The repository is public, so anyone can write or later edit their own
   issue. For someone else's issue, comment that the owner has to file it themselves, and stop.
-- No open pull request in either repository already refers to the issue, and it does not have the label
-  `agent:working`. When the plan has parts, the owner may have asked for the next part early: leave the label,
-  it waits for the merge, and take the next issue.
+- No open pull request in either repository already refers to the issue. (For a plan with parts, "Too early"
+  below says what to do instead.)
 
 Then swap the label `agent:build` for `agent:working`, so a second run does not start on it. Remove
 `agent:ready` too, if an earlier part left it there.
@@ -45,9 +44,20 @@ the discussion is background.
 done, and nothing from later parts. A part is done when a pull request whose text starts with
 `Part K of omprakashsrv/ampairs#N` is merged, and none for that part is still open. Look in both repositories,
 closed ones included, and count only pull requests by `omprakashsrv` from a branch in the same repository. A
-part that needs both repositories is done when both are merged. Go by the pull requests, not by "(done)" in the
-plan. If a pull request for the part was closed without merging and the owner has not said since what to do,
-or no part is left, ask (section 2). The approval covers the new things named in this part, not those of later parts.
+part that needs both repositories is done when both are merged; with one merged and none in the other, build
+only what is missing. Go by the pull requests, not by "(done)" in the plan. If a pull request for the part was
+closed without merging and the owner has not said since what to do, or no part is left, ask (section 2). The
+approval covers the new things named in this part, not those of later parts.
+
+With parts, the issue stays open between two labels. So also check, before you swap any label:
+
+- **Too early:** a pull request for a part is still open, or `agent:working` was set less than six hours ago
+  and no pull request with `Part K of` was created since. Remove `agent:build`, say in one issue comment what
+  has to be merged first and that the label has to be added again after that, and stop. Never leave the label to
+  wait: nothing starts you after a merge, and it would approve the plan as it was then.
+- **Left over:** the issue has `agent:working`, but it is not too early. The earlier part was merged before its
+  review ended, or its session died. Remove it, then go on. You add it again as your own, so that its time is
+  right.
 
 ## 2. Decide whether it is small enough
 
@@ -122,7 +132,9 @@ Cloud run: subscribe to each pull request's activity. Local run: end the run her
    - Otherwise swap the issue's `agent:working` for `agent:ready`.
 
    When parts are left, say so in one comment on the pull request: which part comes next, and that adding
-   `agent:build` to the issue again builds it after the merge. Never add that label yourself.
+   `agent:build` to the issue after the merge builds it. Never add that label yourself. When a part is merged
+   while the issue is still `agent:working`, swap that for `agent:ready`, unless `agent:working` was set again
+   after your run began: then the next part is being built. The merge alone never starts the next part.
 
    Stay subscribed and answer the owner's comments until the pull request is merged or closed.
 

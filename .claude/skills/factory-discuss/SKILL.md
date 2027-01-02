@@ -74,5 +74,5 @@ When the plan changes later, post it again as a whole. The code you read is `mai
 are merged. Keep the number and the text of every part that is merged or being built, and mark merged ones with
 "(done)" after the title. Change, add or drop only later parts; never use a number again.
 
-End with: "To build the next part, add the label `agent:build`, once for each part. To change the plan, reply
-with @claude."
+End with: "To build the next part, merge the one before it, then add the label `agent:build`. To change the plan,
+reply with @claude."
