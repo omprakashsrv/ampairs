@@ -47,7 +47,8 @@ If its issue has an open pull request in the other repository too, test the two 
 ## 3. Write the plan before you look at the code
 
 Read the issue, or its approved plan (the last `## Plan` comment by `github-actions[bot]` from before the latest
-`agent:build` label): its "Done when" points and "Must not change". For each point write what you will do and what
+`agent:build` label): its "Done when" points and "Must not change". When the plan has parts, use the points of the
+part named in the pull request's first line. For each point write what you will do and what
 you must see on the screen. Then add the cases below that fit, at most five:
 
 - the same action while offline, then back online

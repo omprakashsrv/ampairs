@@ -20,14 +20,19 @@ other files, credentials, cloud logins or databases, and never connect to produc
 ## Work on one issue at a time
 
 Look for an open issue labelled `agent:working`, oldest first. None: do section 1 of `SKILL.md` and start a
-new one from `origin/main` on the branch `claude/issue-N`.
+new one from `origin/main` on the branch `claude/issue-N`, or `claude/issue-N-part-K` when the plan has parts.
+
+Found one that also has `agent:build`, with a plan that has parts: if the first line of the table fits, do it
+and keep `agent:build`; the next run then starts the next part. Otherwise the label is "Too early" (section 1):
+remove it, say so there, and go on with the table.
 
 Found one: apply the checks on its author and on who labelled it from section 1. Then find its open pull
 requests (their text names `omprakashsrv/ampairs#N`) and do the first line that fits:
 
 | State | Do |
 |---|---|
-| No pull request | An earlier run was cut off. Continue on `claude/issue-N` if it exists, otherwise start again |
+| The plan has parts, and the part that the latest `agent:working` label was for is done (section 1) | Set the issue to `agent:ready`, end the run. Do not start the next part: it needs a new `agent:build` |
+| No pull request | An earlier run was cut off. Continue on its branch if it exists, otherwise start again |
 | Merge conflict with `main` | Merge `origin/main` into the branch, run the tests, push, end the run |
 | CI is running | End the run |
 | CI is red | Fix the cause, push, end the run |
